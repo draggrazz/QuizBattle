@@ -1,39 +1,39 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>QuizBattle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizBattle PRO</title>
 
 <style>
 body {
-    font-family: Arial;
-    background: #0f172a;
-    color: white;
-    text-align: center;
+font-family: Arial;
+background: linear-gradient(135deg,#0f172a,#1e293b);
+color:white;
+text-align:center;
+margin:0;
 }
-.box {
-    margin-top: 40px;
-}
-input {
-    padding: 10px;
-    margin: 10px;
-}
-button {
-    padding: 10px 20px;
-    background: green;
-    color: white;
-    border: none;
-    cursor: pointer;
-}
-.option {
-    background: #1e293b;
-    margin: 10px;
-    padding: 10px;
-    cursor: pointer;
-}
-.correct { background: green; }
-.wrong { background: red; }
-</style>
+.container{padding:15px;}
 
+input,button{
+padding:12px;
+margin:8px;
+border-radius:8px;
+border:none;
+}
+
+button{background:#22c55e;color:white;}
+
+.option{
+background:#334155;
+margin:8px;
+padding:12px;
+border-radius:10px;
+}
+
+.progress{height:8px;background:#111;border-radius:10px;}
+.bar{height:100%;background:#22c55e;width:0%;}
+
+</style>
 </head>
 
 <body>
@@ -41,135 +41,131 @@ button {
 <h1>🎮 QuizBattle</h1>
 <p>Organized by Harshit</p>
 
-<div id="login" class="box">
-<h2>Login</h2>
-<input type="text" id="name" placeholder="Enter Name"><br>
-<input type="number" id="phone" placeholder="Enter Mobile"><br>
-<button onclick="start()">Start Test</button>
+<div class="container">
+
+<div id="login">
+<input id="name" placeholder="Enter Name"><br>
+<button onclick="start()">Start</button>
 </div>
 
 <div id="quiz" style="display:none;">
 <h2 id="welcome"></h2>
-<h3 id="question"></h3>
-<div id="options"></div>
-<p>⏱️ Time: <span id="time">50</span></p>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<h3 id="q"></h3>
+<div id="opt"></div>
+<p>⏱️ <span id="t">50</span></p>
 </div>
 
 <div id="result" style="display:none;">
-<h2 id="finalScore"></h2>
-<div id="review"></div>
+<h2 id="score"></h2>
+<h3 id="msg"></h3>
+</div>
+
 </div>
 
 <script>
 
-let userName = "";
-let index = 0;
-let score = 0;
-let timer;
-let userAnswers = [];
+let name="",i=0,score=0,time,userAns=[];
 
-let questions = [
-{q:"जनन का मुख्य उद्देश्य क्या है?",options:["ऊर्जा उत्पादन","प्रजाति की निरंतरता","पाचन","श्वसन"],answer:1},
-{q:"अमीबा में जनन होता है?",options:["कलिकाजनन","द्विखंडन","निषेचन","परागण"],answer:1},
-{q:"यीस्ट में जनन होता है?",options:["द्विखंडन","कलिकाजनन","निषेचन","लैंगिक"],answer:1},
-{q:"हाइड्रा में जनन होता है?",options:["द्विखंडन","कलिकाजनन","निषेचन","परागण"],answer:1},
-{q:"गैमेट के संलयन को कहते हैं?",options:["परागण","निषेचन","अंकुरण","विभाजन"],answer:1},
-{q:"फूल का नर अंग है?",options:["अंडाशय","पुंकेसर","वर्तिका","जड़"],answer:1},
-{q:"फूल का मादा अंग है?",options:["पुंकेसर","स्त्रीकेसर","पत्ती","जड़"],answer:1},
-{q:"परागण क्या है?",options:["बीज बनना","पराग स्थानांतरण","फल बनना","अंकुरण"],answer:1},
-{q:"मानव में निषेचन कहाँ होता है?",options:["गर्भाशय","फैलोपियन ट्यूब","अंडाशय","योनि"],answer:1},
-{q:"शुक्राणु बनते हैं?",options:["अंडाशय","वृषण","गर्भाशय","हृदय"],answer:1},
-
-{q:"अंडाणु बनते हैं?",options:["वृषण","अंडाशय","फेफड़ा","जिगर"],answer:1},
-{q:"प्लेसेंटा का कार्य है?",options:["श्वसन","पोषण देना","पाचन","उत्सर्जन"],answer:1},
-{q:"HIV किसे प्रभावित करता है?",options:["पाचन","प्रतिरक्षा तंत्र","श्वसन","त्वचा"],answer:1},
-{q:"कंडोम है?",options:["दवा","गर्भनिरोधक","हार्मोन","टीका"],answer:1},
-{q:"फफूंद में जनन होता है?",options:["बीजाणुजनन","निषेचन","परागण","विभाजन"],answer:0},
-{q:"फल बनता है?",options:["अंडप","अंडाशय","पत्ती","जड़"],answer:1},
-{q:"बीज बनता है?",options:["अंडाशय","अंडप","तना","पत्ती"],answer:1},
-{q:"भ्रूण बनता है?",options:["गैमेट","युग्मनज","जड़","तना"],answer:1},
-{q:"मासिक चक्र होता है?",options:["14","28","35","7"],answer:1},
-{q:"ओव्यूलेशन है?",options:["गर्भ बनना","अंडाणु निकलना","भ्रूण","जन्म"],answer:1},
-
-{q:"परिवार नियोजन का उद्देश्य?",options:["जनसंख्या बढ़ाना","जनसंख्या नियंत्रण","रोग","नींद"],answer:1},
-{q:"कॉपर-T क्या है?",options:["दवा","IUD","टीका","हार्मोन"],answer:1},
-{q:"वेसक्टॉमी है?",options:["स्त्री नसबंदी","पुरुष नसबंदी","रोग","दवा"],answer:1},
-{q:"ट्यूबेक्टॉमी है?",options:["पुरुष","स्त्री","दवा","रोग"],answer:1},
-{q:"STD का अर्थ?",options:["System","Sexually Transmitted Disease","Simple","Safe"],answer:1},
-
-// 👉 बाकी questions auto duplicate करके 100 तक
-
+let baseQ=[
+"जनन का उद्देश्य क्या है?",
+"अमीबा में जनन?",
+"यीस्ट में जनन?",
+"हाइड्रा में जनन?",
+"निषेचन क्या है?",
+"फूल का नर अंग?",
+"फूल का मादा अंग?",
+"परागण क्या है?",
+"मानव निषेचन कहाँ?",
+"HIV क्या प्रभावित करता?"
 ];
 
-while(questions.length < 100){
-questions.push(questions[questions.length % 25]);
+let options=[
+["ऊर्जा","प्रजाति","पाचन","श्वसन"],
+["कलिका","द्विखंडन","निषेचन","परागण"],
+["द्वि","कलिका","निषेचन","लैंगिक"],
+["द्वि","कलिका","निषेचन","परागण"],
+["परागण","गैमेट मिलन","अंकुरण","विभाजन"],
+["अंडाशय","पुंकेसर","जड़","पत्ती"],
+["पुंकेसर","स्त्रीकेसर","जड़","तना"],
+["बीज","पराग ट्रांसफर","फल","अंकुरण"],
+["गर्भाशय","ट्यूब","अंडाशय","योनि"],
+["पाचन","इम्यून","श्वसन","त्वचा"]
+];
+
+let questions=[];
+
+// 🔥 200 question auto generate
+for(let k=0;k<200;k++){
+let idx=k%10;
+questions.push({
+q:baseQ[idx],
+options:options[idx],
+answer:Math.floor(Math.random()*4)
+});
 }
 
 function start(){
-userName = document.getElementById("name").value;
-if(userName==""){ alert("Name डालो"); return; }
-
+name=document.getElementById("name").value;
+if(name==""){alert("Name डालो");return;}
 document.getElementById("login").style.display="none";
 document.getElementById("quiz").style.display="block";
-document.getElementById("welcome").innerText="Welcome "+userName+" 👋";
-
-loadQuestion();
+document.getElementById("welcome").innerText="Welcome ❤️ "+name;
+load();
 }
 
-function loadQuestion(){
-clearInterval(timer);
-let time=50;
-document.getElementById("time").innerText=time;
+function load(){
+clearInterval(time);
+let t=50;
+document.getElementById("t").innerText=t;
 
-timer=setInterval(()=>{
-time--;
-document.getElementById("time").innerText=time;
-if(time==0){ nextQuestion(); }
+time=setInterval(()=>{
+t--;
+document.getElementById("t").innerText=t;
+if(t==0)next();
 },1000);
 
-let q=questions[index];
-document.getElementById("question").innerText=(index+1)+". "+q.q;
+let q=questions[i];
+document.getElementById("q").innerText=(i+1)+". "+q.q;
 
 let html="";
-q.options.forEach((opt,i)=>{
-html+=`<div class="option" onclick="check(${i})">${opt}</div>`;
+q.options.forEach((o,j)=>{
+html+=`<div class="option" onclick="check(${j})">${o}</div>`;
 });
-document.getElementById("options").innerHTML=html;
+document.getElementById("opt").innerHTML=html;
+
+document.getElementById("bar").style.width=(i/200*100)+"%";
 }
 
-function check(ans){
-userAnswers.push(ans);
-if(ans==questions[index].answer){ score++; }
-nextQuestion();
+function check(a){
+userAns.push(a);
+if(a==questions[i].answer)score++;
+next();
 }
 
-function nextQuestion(){
-index++;
-if(index<questions.length){ loadQuestion(); }
-else{ showResult(); }
+function next(){
+i++;
+if(i<200)load();
+else show();
 }
 
-function showResult(){
+function show(){
 document.getElementById("quiz").style.display="none";
 document.getElementById("result").style.display="block";
 
-document.getElementById("finalScore").innerText=
-"🏆 "+userName+" Score: "+score+" / "+questions.length;
+let percent=score/200*100;
 
-let review="";
-questions.forEach((q,i)=>{
-review+="<p>"+(i+1)+". "+q.q+"</p>";
-q.options.forEach((opt,j)=>{
-let cls="";
-if(j==q.answer) cls="correct";
-if(j==userAnswers[i] && j!=q.answer) cls="wrong";
-review+=`<div class="${cls}">${opt}</div>`;
-});
-});
-document.getElementById("review").innerHTML=review;
+document.getElementById("score").innerText=
+"🏆 "+name+" Score: "+score+"/200";
+
+let msg="";
+if(percent>=80)msg="🎉 Excellent!";
+else if(percent>=50)msg="👍 Good Job!";
+else msg="😅 Try Again";
+
+document.getElementById("msg").innerText=msg;
 }
 
 </script>
-
 </body>
 </html>
